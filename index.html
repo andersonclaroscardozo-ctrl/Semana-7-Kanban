@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KanbanOS · Mobiliario urbano PET reciclado · Metro de Bogotá</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#0c2033;
+    --navy-900:#12293e;
+    --navy-800:#183650;
+    --navy-700:#234869;
+    --line-blue:#4d7398;
+    --paper:#eef1ec;
+    --paper-dim:#c6d0cd;
+    --pet-amber:#e2a13c;
+    --pet-amber-dim:#8a6b3a;
+    --circular-green:#4fa787;
+    --circular-green-dim:#3a7d64;
+    --alert-clay:#c9694a;
+    --radius:3px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy-950);
+    background-image:
+      linear-gradient(var(--navy-800) 1px, transparent 1px),
+      linear-gradient(90deg, var(--navy-800) 1px, transparent 1px);
+    background-size:34px 34px;
+    background-attachment:fixed;
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+    padding-bottom:60px;
+  }
+  a{color:var(--pet-amber);}
+  ::selection{background:var(--pet-amber); color:var(--navy-950);}
+
+  /* ---------- HEADER ---------- */
+  header.top{
+    max-width:1440px;
+    margin:0 auto;
+    padding:28px 32px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:20px;
+    border-bottom:1px solid var(--navy-700);
+  }
+  .brand{ display:flex; flex-direction:column; gap:10px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--pet-amber);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{ content:""; width:22px; height:1px; background:var(--pet-amber); display:inline-block; }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:clamp(22px, 2.6vw, 30px);
+    letter-spacing:-0.01em;
+  }
+  h1 em{ font-style:normal; color:var(--circular-green); }
+  .sub{ color:var(--paper-dim); font-size:13.5px; max-width:62ch; }
+
+  .clockbox{
+    font-family:'IBM Plex Mono', monospace;
+    text-align:right;
+    color:var(--paper-dim);
+    font-size:12.5px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    border-left:2px solid var(--navy-700);
+    padding-left:16px;
+    min-width:170px;
+  }
+  .clockbox .clock{ font-size:26px; color:var(--paper); font-weight:500; letter-spacing:0.02em; }
+
+  /* ---------- STATS BAR ---------- */
+  .statsbar{
+    max-width:1440px;
+    margin:0 auto;
+    padding:22px 32px 0;
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:14px;
+  }
+  .stat{
+    background:var(--navy-900);
+    border:1px solid var(--navy-700);
+    border-radius:var(--radius);
+    padding:14px 16px;
+  }
+  .stat .n{ font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:600; }
+  .stat .l{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:var(--paper-dim); margin-top:4px; }
+  .stat.accent-todo .n{ color:var(--paper-dim); }
+  .stat.accent-doing .n{ color:var(--line-blue); }
+  .stat.accent-review .n{ color:var(--pet-amber); }
+  .stat.accent-done .n{ color:var(--circular-green); }
+  .stat.accent-global{ background:linear-gradient(120deg, var(--navy-900), var(--navy-800)); }
+  .stat.accent-global .n{ color:var(--pet-amber); }
+  .progress-track{ height:5px; background:var(--navy-800); border-radius:4px; margin-top:8px; overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--pet-amber); }
+
+  /* ---------- FILTERS ---------- */
+  .filters{
+    max-width:1440px;
+    margin:0 auto;
+    padding:18px 32px 0;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .filters label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--paper-dim);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    margin-right:2px;
+  }
+  select{
+    background:var(--navy-900);
+    border:1px solid var(--navy-700);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:12.5px;
+    padding:7px 10px;
+    border-radius:var(--radius);
+  }
+  .legend{ display:flex; gap:12px; margin-left:auto; flex-wrap:wrap; }
+  .legend span{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--paper-dim); display:flex; align-items:center; gap:6px; }
+  .legend i{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+
+  /* ---------- BOARD ---------- */
+  main.board{
+    max-width:1440px;
+    margin:0 auto;
+    padding:22px 32px 0;
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:16px;
+    align-items:start;
+  }
+  .column{
+    background:var(--navy-900);
+    border:1px solid var(--navy-700);
+    border-radius:var(--radius);
+    display:flex;
+    flex-direction:column;
+    min-height:160px;
+  }
+  .column-head{
+    padding:14px 14px 12px;
+    border-bottom:1px solid var(--navy-700);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .column-head h3{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14.5px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .column-head h3 i{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .col-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--navy-950);
+    background:var(--paper-dim);
+    padding:1px 8px;
+    border-radius:10px;
+  }
+  .col-todo .col-count{ background:var(--paper-dim); }
+  .col-doing .col-count{ background:var(--line-blue); color:var(--paper); }
+  .col-review .col-count{ background:var(--pet-amber); }
+  .col-done .col-count{ background:var(--circular-green); }
+
+  .cardlist{
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    min-height:120px;
+    flex:1;
+  }
+  .cardlist.dragover{ background:var(--navy-800); }
+
+  .card{
+    background:var(--navy-800);
+    border:1px solid var(--navy-700);
+    border-left:3px solid var(--accent, var(--pet-amber));
+    border-radius:var(--radius);
+    padding:12px 13px;
+    cursor:grab;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover{ transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,0.35); }
+  .card.dragging{ opacity:0.4; }
+
+  .card-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .card-code{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--paper-dim); }
+  .card-fase{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--accent, var(--pet-amber));
+    border:1px solid var(--accent, var(--pet-amber));
+    border-radius:var(--radius);
+    padding:1px 6px;
+    white-space:nowrap;
+  }
+  .card-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14px;
+    font-weight:600;
+    line-height:1.3;
+    margin-bottom:4px;
+  }
+  .card-deliverable{ font-size:11.5px; color:var(--paper-dim); margin-bottom:10px; }
+
+  .card-activities{ list-style:none; display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+  .card-activities li{
+    font-size:11.8px;
+    color:var(--paper-dim);
+    padding-left:16px;
+    position:relative;
+  }
+  .card-activities li::before{
+    content:"→";
+    position:absolute; left:0; top:0;
+    color:var(--accent, var(--pet-amber));
+    font-size:10.5px;
+  }
+
+  .card-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding-top:9px;
+    border-top:1px dashed var(--navy-700);
+  }
+  .who{ display:flex; align-items:center; gap:7px; }
+  .avatar{
+    width:24px; height:24px; border-radius:50%;
+    background:var(--accent, var(--pet-amber));
+    color:var(--navy-950);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+    flex:none;
+  }
+  .who-name{ font-size:11.5px; color:var(--paper); line-height:1.2; }
+  .who-role{ font-size:10px; color:var(--paper-dim); }
+  .card-week{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--paper-dim); white-space:nowrap; }
+  .card-approves{ margin-top:7px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--paper-dim); opacity:0.8; }
+
+  .empty-hint{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--navy-700);
+    text-align:center;
+    padding:24px 8px;
+    border:1px dashed var(--navy-700);
+    border-radius:var(--radius);
+  }
+
+  /* ---------- HISTORY ---------- */
+  section.history{
+    max-width:1440px;
+    margin:40px auto 0;
+    padding:0 32px;
+  }
+  section.history h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:18px;
+    font-weight:600;
+    margin-bottom:14px;
+    padding-top:26px;
+    border-top:1px solid var(--navy-700);
+  }
+  .log{
+    background:var(--navy-900);
+    border:1px solid var(--navy-700);
+    border-radius:var(--radius);
+    padding:6px 0;
+  }
+  .log-row{
+    display:grid;
+    grid-template-columns:120px 1fr 160px;
+    gap:14px;
+    padding:10px 16px;
+    font-size:12.5px;
+    border-bottom:1px solid var(--navy-800);
+    align-items:center;
+  }
+  .log-row:last-child{ border-bottom:none; }
+  .log-time{ font-family:'IBM Plex Mono', monospace; color:var(--paper-dim); font-size:11.5px; }
+  .log-who{ font-family:'IBM Plex Mono', monospace; color:var(--pet-amber); font-size:11px; text-align:right; }
+
+  footer{
+    max-width:1440px;
+    margin:48px auto 0;
+    padding:20px 32px 0;
+    border-top:1px solid var(--navy-700);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--paper-dim);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  @media (max-width:1100px){
+    main.board{ grid-template-columns:1fr 1fr; }
+    .statsbar{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:640px){
+    main.board{ grid-template-columns:1fr; }
+    .statsbar{ grid-template-columns:1fr 1fr; }
+    header.top{ flex-direction:column; }
+    .clockbox{ text-align:left; border-left:none; border-top:2px solid var(--navy-700); padding-left:0; padding-top:10px; }
+    .log-row{ grid-template-columns:1fr; gap:2px; }
+    .log-who{ text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="eyebrow">KanbanOS / Simulación de tablero</div>
+    <h1>Mobiliario urbano hecho con <em>PET reciclado</em> — Metro de Bogotá</h1>
+    <p class="sub">Tablero Kanban generado a partir del EDT/WBS y la Matriz de Responsabilidades (RACI) del proyecto MUMB-PET: 18 paquetes de trabajo en 6 fases, cada uno con su responsable de ejecución (R) y quién lo aprueba (A), y avance simulado a la semana 16 del horizonte de 48 semanas.</p>
+  </div>
+  <div class="clockbox">
+    <div class="clock" id="clock">--:--:--</div>
+    <div id="dateline">-- de -- de ----</div>
+    <div>Semana simulada: <strong style="color:var(--paper)">S16 / S48</strong></div>
+  </div>
+</header>
+
+<div class="statsbar">
+  <div class="stat accent-todo">
+    <div class="n" id="count-todo">0</div>
+    <div class="l">Por hacer</div>
+  </div>
+  <div class="stat accent-doing">
+    <div class="n" id="count-doing">0</div>
+    <div class="l">En progreso</div>
+  </div>
+  <div class="stat accent-review">
+    <div class="n" id="count-review">0</div>
+    <div class="l">En revisión</div>
+  </div>
+  <div class="stat accent-done">
+    <div class="n" id="count-done">0</div>
+    <div class="l">Hecho</div>
+  </div>
+  <div class="stat accent-global">
+    <div class="n" id="count-global">0%</div>
+    <div class="l">Avance global</div>
+    <div class="progress-track"><div class="progress-fill" id="global-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="filters">
+  <label for="f-fase">Fase</label>
+  <select id="f-fase">
+    <option value="all">Todas</option>
+    <option value="1">01 · Inicio y planeación</option>
+    <option value="2">02 · Abastecimiento de PET</option>
+    <option value="3">03 · Diseño del mobiliario</option>
+    <option value="4">04 · Producción y transformación</option>
+    <option value="5">05 · Comercialización e instalación</option>
+    <option value="6">06 · Cierre del proyecto</option>
+  </select>
+  <label for="f-resp">Responsable</label>
+  <select id="f-resp"><option value="all">Todos</option></select>
+  <div class="legend">
+    <span><i style="background:#e2a13c"></i>Fase 01 / 05</span>
+    <span><i style="background:#4fa787"></i>Fase 02 / 06</span>
+    <span><i style="background:#c9694a"></i>Fase 03</span>
+    <span><i style="background:#4d7398"></i>Fase 04</span>
+  </div>
+</div>
+
+<main class="board" id="board">
+  <div class="column col-todo" data-status="todo">
+    <div class="column-head"><h3><i style="background:var(--paper-dim)"></i>Por hacer</h3><span class="col-count" id="head-todo">0</span></div>
+    <div class="cardlist" id="list-todo"></div>
+  </div>
+  <div class="column col-doing" data-status="doing">
+    <div class="column-head"><h3><i style="background:var(--line-blue)"></i>En progreso</h3><span class="col-count" id="head-doing">0</span></div>
+    <div class="cardlist" id="list-doing"></div>
+  </div>
+  <div class="column col-review" data-status="review">
+    <div class="column-head"><h3><i style="background:var(--pet-amber)"></i>En revisión</h3><span class="col-count" id="head-review">0</span></div>
+    <div class="cardlist" id="list-review"></div>
+  </div>
+  <div class="column col-done" data-status="done">
+    <div class="column-head"><h3><i style="background:var(--circular-green)"></i>Hecho</h3><span class="col-count" id="head-done">0</span></div>
+    <div class="cardlist" id="list-done"></div>
+  </div>
+</main>
+
+<section class="history">
+  <h2>Historial de actividad</h2>
+  <div class="log" id="log"></div>
+</section>
+
+<footer>
+  <span>EDT — Mobiliario urbano sostenible en PET reciclado · Metro de Bogotá</span>
+  <span>6 fases · 11 entregables · 18 paquetes de trabajo</span>
+</footer>
+
+<script>
+const ACCENTS = {1:'#e2a13c', 2:'#4fa787', 3:'#c9694a', 4:'#4d7398', 5:'#e2a13c', 6:'#4fa787'};
+
+const TASKS = [
+  {id:'PT1.1.1', fase:1, faseName:'01 · Inicio y planeación', entregable:'E1.1 · Caso de negocio y estudio de viabilidad', title:'Formulación del caso de negocio', responsable:'Katerine Quiroga', role:'Legal / Administrativo', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S1–2', status:'done',
+    activities:['Consolidar el diagnóstico de necesidades, motivación y justificación del proyecto','Documentar el problema, la causa raíz y la oportunidad de negocio','Definir objetivos general y específicos, y factores críticos de éxito']},
+  {id:'PT1.2.1', fase:1, faseName:'01 · Inicio y planeación', entregable:'E1.2 · Plan de gestión del proyecto', title:'Alcance, cronograma y estructura de control', responsable:'Anderson Claros', role:'Gerente de Proyecto', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S2–3', status:'done',
+    activities:['Elaborar la EDT y el diccionario de la EDT','Construir el cronograma general y definir hitos de fase','Definir indicadores de seguimiento y matriz de riesgos conocidos']},
+  {id:'PT1.2.2', fase:1, faseName:'01 · Inicio y planeación', entregable:'E1.2 · Plan de gestión del proyecto', title:'Constitución legal y estructura organizacional', responsable:'Anderson Claros', role:'Gerente de Proyecto', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S3–4', status:'done',
+    activities:['Constituir la S.A.S. a cargo del proyecto','Conformar el equipo técnico (ingeniería ambiental y áreas de apoyo)','Definir roles, responsabilidades y esquema de gobierno del proyecto']},
+
+  {id:'PT2.1.1', fase:2, faseName:'02 · Abastecimiento de PET', entregable:'E2.1 · Red de proveedores y alianzas de reciclaje', title:'Mapeo y selección de aliados', responsable:'Laura Moreno', role:'Área Comercial y Logística', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S5–6', status:'done',
+    activities:['Identificar asociaciones de recicladores y gestores ambientales en Bogotá','Evaluar capacidad de suministro y calidad histórica del material','Negociar y formalizar convenios de suministro estable']},
+  {id:'PT2.1.2', fase:2, faseName:'02 · Abastecimiento de PET', entregable:'E2.1 · Red de proveedores y alianzas de reciclaje', title:'Logística de recolección y acopio', responsable:'Laura Moreno', role:'Área Comercial y Logística', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S6–8', status:'done',
+    activities:['Definir rutas y frecuencias de recolección con operadores logísticos','Habilitar y adecuar el centro de acopio','Establecer protocolo de recepción y registro de lotes']},
+  {id:'PT2.2.1', fase:2, faseName:'02 · Abastecimiento de PET', entregable:'E2.2 · Material PET limpio, clasificado y estandarizado', title:'Limpieza y separación', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S8–10', status:'done',
+    activities:['Lavar y retirar contaminantes del material recolectado','Clasificar por tipo, color y estado del PET','Secar y almacenar por lote estandarizado']},
+  {id:'PT2.2.2', fase:2, faseName:'02 · Abastecimiento de PET', entregable:'E2.2 · Material PET limpio, clasificado y estandarizado', title:'Control de calidad de la materia prima', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S10–12', status:'review',
+    activities:['Definir criterios mínimos de pureza y homogeneidad','Ejecutar muestreo y pruebas de laboratorio por lote','Aprobar o rechazar lotes según estándar de calidad']},
+
+  {id:'PT3.1.1', fase:3, faseName:'03 · Diseño del mobiliario', entregable:'E3.1 · Diseños conceptuales y prototipos', title:'Diseño conceptual', responsable:'Laura Moreno', role:'Área Comercial y Logística', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S13–15', status:'done',
+    activities:['Levantar requisitos funcionales y de espacio con el Metro de Bogotá','Bocetar bancas, separadores, señalización y puntos ecológicos','Validar conceptos preliminares con stakeholders del sistema']},
+  {id:'PT3.1.2', fase:3, faseName:'03 · Diseño del mobiliario', entregable:'E3.1 · Diseños conceptuales y prototipos', title:'Prototipado y pruebas', responsable:'Laura Moreno', role:'Área Comercial y Logística', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S15–18', status:'doing',
+    activities:['Fabricar prototipos funcionales por línea de producto','Realizar pruebas de resistencia, ergonomía y acabado','Ajustar diseño según resultados de las pruebas']},
+  {id:'PT3.2.1', fase:3, faseName:'03 · Diseño del mobiliario', entregable:'E3.2 · Especificaciones técnicas aprobadas', title:'Normalización y aprobación', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S18–20', status:'todo',
+    activities:['Verificar cumplimiento de normas ISO de seguridad y durabilidad','Consolidar ficha técnica por producto','Obtener aprobación formal del Metro de Bogotá para producción']},
+
+  {id:'PT4.1.1', fase:4, faseName:'04 · Producción y transformación', entregable:'E4.1 · Infraestructura productiva habilitada', title:'Adquisición de maquinaria', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S21–24', status:'todo',
+    activities:['Cotizar y seleccionar maquinaria de transformación de PET','Adquirir, instalar y calibrar los equipos','Realizar pruebas de puesta en marcha']},
+  {id:'PT4.1.2', fase:4, faseName:'04 · Producción y transformación', entregable:'E4.1 · Infraestructura productiva habilitada', title:'Habilitación de planta y personal', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S23–26', status:'todo',
+    activities:['Adecuar la infraestructura física de la planta','Contratar personal técnico y operativo','Capacitar operarios en procesos y estándares de calidad']},
+  {id:'PT4.2.1', fase:4, faseName:'04 · Producción y transformación', entregable:'E4.2 · Lotes de mobiliario fabricado', title:'Transformación y ensamblaje', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S26–31', status:'todo',
+    activities:['Fundir y moldear el PET según especificación técnica','Ensamblar piezas y componentes del mobiliario','Aplicar acabados finales']},
+  {id:'PT4.2.2', fase:4, faseName:'04 · Producción y transformación', entregable:'E4.2 · Lotes de mobiliario fabricado', title:'Control de calidad del producto terminado', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S30–34', status:'todo',
+    activities:['Ejecutar pruebas de durabilidad, resistencia y seguridad','Verificar conformidad frente a la ficha técnica aprobada','Certificar los lotes aptos para entrega']},
+
+  {id:'PT5.1.1', fase:5, faseName:'05 · Comercialización e instalación', entregable:'E5.1 · Contrato institucional formalizado', title:'Gestión comercial institucional', responsable:'Katerine Quiroga', role:'Legal / Administrativo', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S35–37', status:'todo',
+    activities:['Presentar propuesta comercial al Metro de Bogotá','Negociar condiciones, volúmenes y cronograma de entrega','Formalizar el contrato de suministro']},
+  {id:'PT5.2.1', fase:5, faseName:'05 · Comercialización e instalación', entregable:'E5.2 · Mobiliario instalado en estaciones', title:'Logística de entrega', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S37–41', status:'todo',
+    activities:['Empacar y transportar el mobiliario hasta cada estación','Coordinar cronograma de entrega con el cronograma de obra del Metro']},
+  {id:'PT5.2.2', fase:5, faseName:'05 · Comercialización e instalación', entregable:'E5.2 · Mobiliario instalado en estaciones', title:'Instalación y entrega formal', responsable:'Rossy Garcia', role:'Obras Civiles y Calidad', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S41–44', status:'todo',
+    activities:['Instalar el mobiliario y la señalización en sitio','Verificar acabado y funcionamiento final','Realizar acta de entrega con el interventor del Metro']},
+
+  {id:'PT6.1.1', fase:6, faseName:'06 · Cierre del proyecto', entregable:'E6.1 · Informe de cierre y lecciones aprendidas', title:'Evaluación y documentación final', responsable:'Anderson Claros', role:'Gerente de Proyecto', aprueba:'Anderson Claros (Gerente de Proyecto)', semana:'S45–48', status:'todo',
+    activities:['Evaluar el cumplimiento de objetivos y factores críticos de éxito','Documentar lecciones aprendidas del proceso productivo y comercial','Archivar la documentación técnica y contractual del proyecto','Formular recomendaciones para la fase de escalamiento']},
+];
+
+const HISTORY = [
+  {time:'S16 · Lun 08:40', text:'Se movió "Prototipado y pruebas" (PT3.1.2) a En progreso', who:'Laura Moreno'},
+  {time:'S15 · Vie 17:05', text:'Se completó "Diseño conceptual" (PT3.1.1) y pasó a Hecho', who:'Laura Moreno'},
+  {time:'S12 · Jue 11:20', text:'"Control de calidad de la materia prima" (PT2.2.2) pasó a En revisión', who:'Rossy Garcia'},
+  {time:'S10 · Mar 09:15', text:'Se completó "Limpieza y separación" (PT2.2.1)', who:'Rossy Garcia'},
+  {time:'S8 · Lun 14:30', text:'Se completó "Logística de recolección y acopio" (PT2.1.2)', who:'Laura Moreno'},
+  {time:'S6 · Mié 10:00', text:'Se completó "Mapeo y selección de aliados" (PT2.1.1)', who:'Laura Moreno'},
+  {time:'S4 · Vie 16:45', text:'Se completó "Constitución legal y estructura organizacional" (PT1.2.2)', who:'Anderson Claros'},
+  {time:'S1 · Lun 08:00', text:'Tablero creado a partir del EDT y la Matriz de Responsabilidades del proyecto', who:'Anderson Claros'},
+];
+
+const STORAGE_KEY = 'kanbanos-pet-metro-v1';
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function saveState(){
+  const state = {};
+  TASKS.forEach(t => state[t.id] = t.status);
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+(function applySavedState(){
+  const saved = loadState();
+  if(saved){ TASKS.forEach(t => { if(saved[t.id]) t.status = saved[t.id]; }); }
+})();
+
+function initials(name){
+  return name.split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
+}
+
+function buildFilters(){
+  const respSel = document.getElementById('f-resp');
+  const names = [...new Set(TASKS.map(t=>t.responsable))].sort();
+  names.forEach(n=>{
+    const opt = document.createElement('option');
+    opt.value = n; opt.textContent = n;
+    respSel.appendChild(opt);
+  });
+}
+
+function cardHTML(t){
+  const accent = ACCENTS[t.fase];
+  const acts = t.activities.map(a=>`<li>${a}</li>`).join('');
+  return `
+  <div class="card" draggable="true" data-id="${t.id}" data-fase="${t.fase}" data-resp="${t.responsable}" style="--accent:${accent}">
+    <div class="card-top">
+      <span class="card-code">${t.id}</span>
+      <span class="card-fase">${t.faseName}</span>
+    </div>
+    <div class="card-title">${t.title}</div>
+    <div class="card-deliverable">${t.entregable}</div>
+    <ul class="card-activities">${acts}</ul>
+    <div class="card-bottom">
+      <div class="who">
+        <div class="avatar">${initials(t.responsable)}</div>
+        <div>
+          <div class="who-name">${t.responsable}</div>
+          <div class="who-role">${t.role}</div>
+        </div>
+      </div>
+      <div class="card-week">${t.semana}</div>
+    </div>
+    <div class="card-approves">Aprueba: ${t.aprueba}</div>
+  </div>`;
+}
+
+function render(){
+  const faseFilter = document.getElementById('f-fase').value;
+  const respFilter = document.getElementById('f-resp').value;
+
+  const lists = {todo:'', doing:'', review:'', done:''};
+  const counts = {todo:0, doing:0, review:0, done:0};
+
+  TASKS.forEach(t=>{
+    if(faseFilter !== 'all' && String(t.fase) !== faseFilter) return;
+    if(respFilter !== 'all' && t.responsable !== respFilter) return;
+    counts[t.status]++;
+    lists[t.status] += cardHTML(t);
+  });
+
+  Object.keys(lists).forEach(status=>{
+    const el = document.getElementById('list-'+status);
+    el.innerHTML = lists[status] || '<div class="empty-hint">Sin tareas</div>';
+    document.getElementById('head-'+status).textContent = counts[status];
+    document.getElementById('count-'+status).textContent = counts[status];
+  });
+
+  const totalVisible = counts.todo + counts.doing + counts.review + counts.done;
+  const totalAll = TASKS.length;
+  const doneAll = TASKS.filter(t=>t.status==='done').length;
+  const pct = Math.round((doneAll/totalAll)*100);
+  document.getElementById('count-global').textContent = pct + '%';
+  document.getElementById('global-fill').style.width = pct + '%';
+
+  attachDrag();
+}
+
+function attachDrag(){
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('dragstart', e=>{
+      card.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', card.dataset.id);
+    });
+    card.addEventListener('dragend', ()=> card.classList.remove('dragging'));
+  });
+  document.querySelectorAll('.cardlist').forEach(list=>{
+    list.addEventListener('dragover', e=>{
+      e.preventDefault();
+      list.classList.add('dragover');
+    });
+    list.addEventListener('dragleave', ()=> list.classList.remove('dragover'));
+    list.addEventListener('drop', e=>{
+      e.preventDefault();
+      list.classList.remove('dragover');
+      const id = e.dataTransfer.getData('text/plain');
+      const task = TASKS.find(t=>t.id===id);
+      const column = list.closest('.column');
+      const newStatus = column.dataset.status;
+      if(task && task.status !== newStatus){
+        task.status = newStatus;
+        saveState();
+        addLogEntry(task, newStatus);
+      }
+      render();
+    });
+  });
+}
+
+function statusLabel(s){
+  return {todo:'Por hacer', doing:'En progreso', review:'En revisión', done:'Hecho'}[s];
+}
+
+function addLogEntry(task, newStatus){
+  const now = new Date();
+  const time = now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'});
+  HISTORY.unshift({
+    time: 'Ahora · ' + time,
+    text: `Se movió "${task.title}" (${task.id}) a ${statusLabel(newStatus)}`,
+    who: task.responsable
+  });
+  renderLog();
+}
+
+function renderLog(){
+  const log = document.getElementById('log');
+  log.innerHTML = HISTORY.slice(0, 12).map(h=>`
+    <div class="log-row">
+      <div class="log-time">${h.time}</div>
+      <div>${h.text}</div>
+      <div class="log-who">${h.who}</div>
+    </div>`).join('');
+}
+
+function tickClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('es-CO', {hour12:false});
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('dateline').textContent = `${now.getDate()} de ${meses[now.getMonth()]} de ${now.getFullYear()}`;
+}
+
+document.getElementById('f-fase').addEventListener('change', render);
+document.getElementById('f-resp').addEventListener('change', render);
+
+buildFilters();
+render();
+renderLog();
+tickClock();
+setInterval(tickClock, 1000);
+</script>
+</body>
+</html>
